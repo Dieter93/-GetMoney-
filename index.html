@@ -389,7 +389,7 @@ $("#bFoto").onclick=async()=>{if(!need())return;const k=calc();const id=new Date
 
 /* ---------- conexión con GitHub ---------- */
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
-let repo=LS.get("ap_repo")||"Dieter93/apuestas-data",token=LS.get("ap_tok")||"";
+let repo=LS.get("ap_repo")||"Dieter93/Segumiento",token=LS.get("ap_tok")||"";
 let D=null,sha=null,pending=[],saving=false,flushT=null;
 const empty=()=>({picks:{},bets:{},casas:{},config:{},balances:{}});
 const enc=s=>btoa(unescape(encodeURIComponent(s)));
