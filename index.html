@@ -111,11 +111,13 @@ h3{font-size:13px;color:var(--mute);margin:22px 0 8px;font-weight:600}
 .ctab tr:last-child td{border-bottom:0}
 .ctab tr.tot td{font-weight:700;font-family:Archivo,system-ui,sans-serif}
 .ctab button{min-height:36px;padding:0 12px;font-size:14px;border-radius:12px}
+.ctab td{white-space:nowrap}
+@media(max-width:560px){.ctab .up{display:none}.ctab{font-size:14px}.ctab td,.ctab th{padding:11px 4px}}
 </style>
 <section id="casas">
   <div class="bar"><h2>Casas</h2></div>
   <p class="mute">Para cuadrar saldos o cargar resultados, pasa las capturas a Claude en el chat: él actualiza la app.</p>
-  <div class="card scroll"><table class="ctab"><thead><tr><th>Casa</th><th>Saldo</th><th>En juego</th><th>Actualizado</th><th></th></tr></thead><tbody id="tCasas"></tbody></table></div>
+  <div class="card scroll"><table class="ctab"><thead><tr><th>Casa</th><th>Saldo</th><th>En juego</th><th class="up">Actualizado</th><th></th></tr></thead><tbody id="tCasas"></tbody></table></div>
 </section>
 
 <style>
@@ -222,6 +224,7 @@ const betsOf=p=>S.bets.filter(b=>b.pickId===p.id);
 
 /* ---------- render ---------- */
 function renderTop(){
+  if(typeof D!=="undefined"&&!D){for(const i of["#hBen","#kSal","#kJue","#kUsa","#kHoy"])$(i).textContent="—";return}
   const k=calc();
   $("#hBen").textContent=eur(k.ben,1);
   $("#kSal").textContent=eur(k.sal);$("#kJue").textContent=eur(k.jue);
@@ -280,8 +283,8 @@ function cardBet(b){
 function renderCasas(){
   const k=calc();let ts=0,tj=0;
   $("#tCasas").innerHTML=CASAS.map(c=>{const s=num(S.casas[c]?.saldo),j=k.jPor[c]||0;ts+=s;tj+=j;
-    const u=S.casas[c]?.actualizado;return`<tr><td><b>${esc(c)}</b>${c===BLOQ?' <span class="mute">bloq.</span>':""}</td><td>${eur(s)}</td><td>${j?eur(j):"—"}</td><td class="mute">${u?fh(u):"—"}</td><td><button type="button" data-a="saldo" data-c="${esc(c)}">Editar</button></td></tr>`}).join("")
-    +`<tr class="tot"><td>Total</td><td>${eur(ts)}</td><td>${eur(tj)}</td><td></td><td></td></tr>`;
+    const u=S.casas[c]?.actualizado;return`<tr><td><b>${esc(c)}</b>${c===BLOQ?' <span class="mute">bloq.</span>':""}</td><td>${eur(s)}</td><td>${j?eur(j):"—"}</td><td class="mute up">${u?fh(u):"—"}</td><td><button type="button" data-a="saldo" data-c="${esc(c)}" aria-label="Editar saldo de ${esc(c)}">✎</button></td></tr>`}).join("")
+    +`<tr class="tot"><td>Total</td><td>${eur(ts)}</td><td>${eur(tj)}</td><td class="up"></td><td></td></tr>`;
 }
 function renderHist(){
   const H=[...S.hist].sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""));
