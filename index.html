@@ -118,6 +118,8 @@ h3{font-size:13px;color:var(--mute);margin:22px 0 8px;font-weight:600}
   <div class="bar"><h2>Casas</h2></div>
   <p class="mute">Para cuadrar saldos o cargar resultados, pasa las capturas a Claude en el chat: él actualiza la app.</p>
   <div class="card scroll"><table class="ctab"><thead><tr><th>Casa</th><th>Saldo</th><th>En juego</th><th class="up">Actualizado</th><th></th></tr></thead><tbody id="tCasas"></tbody></table></div>
+  <h3 class="mute" style="margin:18px 4px 8px">Beneficio por casa</h3>
+  <div class="card scroll"><table class="ctab"><thead><tr><th>Casa</th><th>Ingr.</th><th>Retir.</th><th>Benef.</th></tr></thead><tbody id="tIO"></tbody></table><p class="mute" style="font-size:12px;margin-top:8px">* Incluye dinero movido entre casas (Bet365 → Betsson y bwin). Benef. = saldo + en juego + retirado − ingresado.</p></div>
 </section>
 
 <style>
@@ -285,6 +287,10 @@ function renderCasas(){
   $("#tCasas").innerHTML=CASAS.map(c=>{const s=num(S.casas[c]?.saldo),j=k.jPor[c]||0;ts+=s;tj+=j;
     const u=S.casas[c]?.actualizado;return`<tr><td><b>${esc(c)}</b>${c===BLOQ?' <span class="mute">bloq.</span>':""}</td><td>${eur(s)}</td><td>${j?eur(j):"—"}</td><td class="mute up">${u?fh(u):"—"}</td><td><button type="button" data-a="saldo" data-c="${esc(c)}" aria-label="Editar saldo de ${esc(c)}">✎</button></td></tr>`}).join("")
     +`<tr class="tot"><td>Total</td><td>${eur(ts)}</td><td>${eur(tj)}</td><td class="up"></td><td></td></tr>`;
+  const io=S.cfg.io||{};let ti=0,tr=0,tb=0;
+  $("#tIO").innerHTML=CASAS.map(c=>{const x=io[c]||{},i=num(x.ingresado),r=num(x.retirado),b=num(S.casas[c]?.saldo)+(k.jPor[c]||0)+r-i;ti+=i;tr+=r;tb+=b;
+    return`<tr><td><b>${esc(c)}</b></td><td>${i?eur(i)+(x.mov?"*":""):"—"}</td><td>${r?eur(r)+(x.mov?"*":""):"—"}</td><td class="${b>=0?"ok":"bad"}">${eur(b,1)}</td></tr>`}).join("")
+    +`<tr class="tot"><td>Total</td><td>${eur(ti)}</td><td>${eur(tr)}</td><td class="${tb>=0?"ok":"bad"}">${eur(tb,1)}</td></tr>`;
 }
 function renderHist(){
   const H=[...S.hist].sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""));
@@ -383,7 +389,7 @@ document.body.addEventListener("click",async e=>{
     else if(a==="reabrirBet"&&b&&need()){const c=num(b.cobrado);await db.doc("bets/"+id).set({...strip(b),estado:"abierta",cobrado:0,resuelta:null});if(c)await addSaldo(b.casa,-c)}
     else if(a==="borrar"&&b&&need()){open(`<h2>¿Borrar apuesta?</h2><div>${esc(b.jugador)} · ${esc(b.casa)} · ${eur(num(b.importe))}</div><div class="mute">Se devuelve el importe al saldo de la casa.</div>`,async()=>{await db.doc("bets/"+id).delete();await addSaldo(b.casa,num(b.importe))})}
     else if(a==="saldo")dlgSaldo(t.dataset.c);
-    else if(a==="cfgSave"&&need()){const c={};for(const k of Object.keys(S.cfg))c[k]=num($("#cfg_"+k)?.value);await db.doc("config/main").set(c);flash("Ajustes guardados")}
+    else if(a==="cfgSave"&&need()){const c={...S.cfg};for(const k of Object.keys(S.cfg))if($("#cfg_"+k))c[k]=num($("#cfg_"+k).value);await db.doc("config/main").set(c);flash("Ajustes guardados")}
   }catch(err){flash("Error: "+err.message)}
 });
 $("#bNuevaPick").onclick=dlgPick;$("#bNuevaBet").onclick=dlgBet;
