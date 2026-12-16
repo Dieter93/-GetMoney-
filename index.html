@@ -57,7 +57,7 @@ header .wrap{position:relative;padding-top:6px;padding-bottom:0}
     <div class="kp">
       <div><b id="kSal">—</b><span>Saldo en casas</span></div>
       <div><b id="kJue">—</b><span>En juego</span></div>
-      <div><b id="kUsa">—</b><span>Banca usable</span></div>
+      <div><b id="kUsa">—</b><span>Dinero ingresado</span></div>
       <div><b id="kHoy">—</b><span>Resultado hoy</span></div>
     </div>
   </div>
@@ -147,7 +147,7 @@ h3{font-size:13px;color:var(--mute);margin:22px 0 8px;font-weight:600}
   <h3>Ajustes</h3>
   <div class="card" id="cfgBox"></div>
   <div class="acts"><button type="button" id="bLlave">Cambiar llave de GitHub</button></div>
-  <p class="mute">Fórmula: saldos + en juego + retirado − ingresado. Winamax cuenta en el total pero no en la banca usable.</p>
+  <p class="mute">Fórmula: saldos + en juego + retirado − ingresado.</p>
 </section>
 </main>
 
@@ -230,7 +230,7 @@ function renderTop(){
   const k=calc();
   $("#hBen").textContent=eur(k.ben,1);
   $("#kSal").textContent=eur(k.sal);$("#kJue").textContent=eur(k.jue);
-  $("#kUsa").textContent=eur(k.usa);$("#kHoy").textContent=eur(k.hoy,1);
+  $("#kUsa").textContent=eur(+S.cfg.ingresado||0);$("#kHoy").textContent=eur(k.hoy,1);
   
   $("#bTen").textContent=eur(k.ten,1);$("#bRul").textContent=eur(num(S.cfg.ruleta),1);
   $("#bIng").textContent=eur(num(S.cfg.ingresado));$("#bRet").textContent=eur(num(S.cfg.retirado));
